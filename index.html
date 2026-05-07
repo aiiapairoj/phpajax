@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<meta name="theme-color" content="#0a0e1a" />
+<meta name="description" content="โครงสร้างโปรเจกต์ PHP+AJAX+jQuery แบบมืออาชีพ ปลอดภัย ระดับสูงสุด — Reference โดย AI Pairoj" />
+<title>PHP + AJAX + jQuery Reference | BUGpairoj</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Prompt', 'system-ui', 'sans-serif'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+
+<style>
+  :root {
+    --bg-0: #07090f;
+    --bg-1: #0a0e1a;
+    --bg-2: #0f1424;
+    --surface: rgba(20, 27, 45, 0.55);
+    --surface-2: rgba(28, 38, 60, 0.55);
+    --border: rgba(120, 145, 180, 0.16);
+    --border-strong: rgba(140, 165, 200, 0.28);
+    --text-0: #e7ecf5;
+    --text-1: #b8c2d4;
+    --text-2: #8593a8;
+    --accent-cyan: #22d3ee;
+    --accent-blue: #6ea8ff;
+    --accent-green: #34d399;
+    --accent-orange: #fb923c;
+    --accent-red: #f87171;
+    --accent-purple: #a78bfa;
+    --accent-yellow: #fbbf24;
+    --accent-pink: #f472b6;
+  }
+
+  html.light {
+    --bg-0: #f3f5fa;
+    --bg-1: #ffffff;
+    --bg-2: #eef2f8;
+    --surface: rgba(255, 255, 255, 0.85);
+    --surface-2: rgba(248, 250, 254, 0.92);
+    --border: rgba(20, 30, 60, 0.10);
+    --border-strong: rgba(20, 30, 60, 0.18);
+    --text-0: #0e1322;
+    --text-1: #2c364c;
+    --text-2: #5b6577;
+    --accent-cyan: #0891b2;
+    --accent-blue: #2563eb;
+    --accent-green: #059669;
+    --accent-orange: #ea580c;
+    --accent-red: #dc2626;
+    --accent-purple: #7c3aed;
+    --accent-yellow: #d97706;
+    --accent-pink: #db2777;
+  }
+
+  * { -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+
+  body {
+    font-family: 'Prompt', system-ui, sans-serif;
+    background: var(--bg-1);
+    color: var(--text-0);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Animated mesh background */
+  .mesh-bg {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 10%, rgba(34, 211, 238, 0.18), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 88% 18%, rgba(167, 139, 250, 0.16), transparent 60%),
+      radial-gradient(ellipse 80% 60% at 50% 105%, rgba(110, 168, 255, 0.18), transparent 65%),
+      var(--bg-1);
+  }
+  html.light .mesh-bg {
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 5%, rgba(8, 145, 178, 0.10), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 95% 20%, rgba(124, 58, 237, 0.08), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% 110%, rgba(37, 99, 235, 0.08), transparent 65%),
+      var(--bg-1);
+  }
+
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35;
+    background-image:
+      linear-gradient(rgba(120, 145, 180, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 145, 180, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 100% 70% at 50% 30%, #000 30%, transparent 80%);
+  }
+  html.light .grid-overlay { opacity: 0.5; }
+
+  /* Glass card */
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .glass-strong {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  /* Section heading accent */
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* Gradient text */
+  .grad-text {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue) 50%, var(--accent-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Tech badge */
+  .tech-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 9999px;
+    font-size: 0.72rem; font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text-1);
+  }
+
+  /* Animated reveal */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+
+  /* Stagger children */
+  .stagger > * { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .stagger.in > *:nth-child(1) { transition-delay: .05s; }
+  .stagger.in > *:nth-child(2) { transition-delay: .12s; }
+  .stagger.in > *:nth-child(3) { transition-delay: .19s; }
+  .stagger.in > *:nth-child(4) { transition-delay: .26s; }
+  .stagger.in > *:nth-child(5) { transition-delay: .33s; }
+  .stagger.in > *:nth-child(6) { transition-delay: .40s; }
+  .stagger.in > *:nth-child(7) { transition-delay: .47s; }
+  .stagger.in > *:nth-child(8) { transition-delay: .54s; }
+  .stagger.in > *:nth-child(9) { transition-delay: .61s; }
+  .stagger.in > *:nth-child(10) { transition-delay: .68s; }
+  .stagger.in > * { opacity: 1; transform: translateY(0); }
+
+  /* Folder tree */
+  .tree { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.85; }
+  .tree .folder { color: var(--accent-yellow); }
+  .tree .file { color: var(--text-1); }
+  .tree .root { color: var(--accent-cyan); font-weight: 600; }
+  .tree-line {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    transition: background .15s ease;
+  }
+  .tree-line:hover { background: rgba(120, 145, 180, 0.10); }
+  .tree-line.active { background: rgba(34, 211, 238, 0.10); border-left: 2px solid var(--accent-cyan); }
+
+  /* Pill tab */
+  .pill {
+    padding: 8px 14px; border-radius: 9999px;
+    font-size: 0.78rem; font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-1);
+    cursor: pointer; transition: all .15s ease;
+    white-space: nowrap;
+  }
+  .pill:hover { color: var(--text-0); border-color: var(--accent-cyan); }
+  .pill.active {
+    background: linear-gradient(135deg, rgba(34,211,238,.18), rgba(110,168,255,.18));
+    border-color: var(--accent-cyan); color: var(--text-0);
+    box-shadow: 0 0 0 1px var(--accent-cyan) inset;
+  }
+
+  /* Security card numbered ring */
+  .num-ring {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem;
+    color: var(--text-0);
+    background: linear-gradient(135deg, rgba(34,211,238,.20), rgba(167,139,250,.18));
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  /* Check & X bullets */
+  .bullet-good, .bullet-bad {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 6px;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .bullet-good { background: rgba(52, 211, 153, .14); color: var(--accent-green); }
+  .bullet-bad { background: rgba(248, 113, 113, .14); color: var(--accent-red); }
+
+  /* Hero glow */
+  .hero-glow {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(34, 211, 238, 0.20), transparent 70%);
+  }
+
+  /* Flow arrow */
+  .flow-arrow {
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan) 20%, var(--accent-cyan) 80%, transparent);
+    position: relative;
+  }
+  .flow-arrow::after {
+    content: ''; position: absolute; right: 16%; top: -4px;
+    border-left: 8px solid var(--accent-cyan);
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  }
+
+  /* Side nav */
+  .toc-link {
+    display: block; padding: 8px 14px; border-radius: 8px;
+    font-size: 0.85rem; color: var(--text-2); transition: all .15s ease;
+    border-left: 2px solid transparent;
+  }
+  .toc-link:hover { color: var(--text-0); background: var(--surface); }
+  .toc-link.active { color: var(--text-0); border-left-color: var(--accent-cyan); background: var(--surface); }
+
+  /* Hamburger menu */
+  .mobile-menu { transform: translateX(100%); transition: transform .3s ease; }
+  .mobile-menu.open { transform: translateX(0); }
+
+  /* Fancy bullet */
+  .dot-bullet {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent-cyan);
+    flex-shrink: 0; margin-top: 9px;
+  }
+
+  /* Code chip */
+  .code-chip {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78em;
+    padding: 1px 7px; border-radius: 5px;
+    background: rgba(34, 211, 238, 0.10);
+    color: var(--accent-cyan);
+    border: 1px solid rgba(34, 211, 238, 0.22);
+  }
+
+  /* Step circle */
+  .step-circle {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #061018; flex-shrink: 0;
+    box-shadow: 0 6px 24px -8px rgba(34,211,238,.5);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+  /* Print */
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mesh-bg"></div>
+<div class="grid-overlay"></div>
+
+<!-- ========== TOP NAV ========== -->
+<header class="no-print fixed top-0 left-0 right-0 z-50 glass-strong">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2.5 group">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-500 flex items-center justify-center font-bold text-[#061018] text-sm shadow-lg shadow-cyan-500/20">P</div>
+      <div class="leading-tight">
+        <div class="text-[13px] font-semibold tracking-tight">PHP+AJAX+jQuery</div>
+        <div class="text-[10px] text-[var(--text-2)] font-mono">Reference · BUGpairoj</div>
+      </div>
+    </a>
+    <div class="flex items-center gap-2">
+      <button id="themeToggle" aria-label="Toggle theme"
+              class="w-9 h-9 rounded-lg glass flex items-center justify-center hover:border-cyan-400/40 transition">
+        <svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+      </button>
+      <button id="menuOpen" aria-label="Open menu"
+              class="w-9 h-9 rounded-lg glass flex items-center justify-center md:hidden">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== MOBILE MENU ========== -->
+<aside id="mobileMenu" class="mobile-menu no-print fixed top-0 right-0 bottom-0 w-72 glass-strong z-50 p-5 md:hidden overflow-y-auto">
+  <div class="flex justify-between items-center mb-5">
+    <div class="text-sm font-semibold">เนื้อหา</div>
+    <button id="menuClose" aria-label="Close" class="w-8 h-8 rounded-lg glass flex items-center justify-center">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg>
+    </button>
+  </div>
+  <nav class="flex flex-col gap-1" id="mobileNav"></nav>
+</aside>
+
+<!-- ========== MAIN ========== -->
+<main id="top" class="pt-14">
+
+<!-- ========== HERO ========== -->
+<section class="relative pt-10 pb-14 sm:pt-16 sm:pb-20 px-4 sm:px-6">
+  <div class="hero-glow"></div>
+  <div class="relative max-w-5xl mx-auto reveal">
+    <div class="flex flex-wrap items-center gap-2 mb-5">
+      <span class="tech-badge"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>OWASP Top 10 · 2025</span>
+      <span class="tech-badge">Production Ready</span>
+      <span class="tech-badge">Mobile First</span>
+    </div>
+    <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.1] mb-4">
+      โครงสร้างโปรเจกต์<br/>
+      <span class="grad-text">PHP + AJAX + jQuery</span>
+    </h1>
+    <p class="text-base sm:text-lg text-[var(--text-1)] max-w-2xl mb-6 leading-relaxed">
+      Reference สำหรับสร้างระบบเว็บแอปพลิเคชันแบบมืออาชีพ ปลอดภัยระดับสูงสุด
+      ตามมาตรฐาน <span class="code-chip">OWASP Top 10:2025</span> และ <span class="code-chip">OWASP ASVS 5.0</span>
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <span class="tech-badge text-cyan-400 border-cyan-400/30">PHP 8</span>
+      <span class="tech-badge text-blue-400 border-blue-400/30">MySQL · PDO</span>
+      <span class="tech-badge text-purple-400 border-purple-400/30">jQuery</span>
+      <span class="tech-badge text-yellow-400 border-yellow-400/30">AJAX</span>
+      <span class="tech-badge text-pink-400 border-pink-400/30">Bootstrap 5</span>
+      <span class="tech-badge text-orange-400 border-orange-400/30">SweetAlert2</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LAYOUT WITH SIDE TOC ========== -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 grid md:grid-cols-[200px_1fr] lg:grid-cols-[220px_1fr] gap-6 md:gap-10">
+
+  <!-- Side TOC (desktop) -->
+  <nav class="hidden md:block sticky top-20 self-start no-print" style="max-height: calc(100vh - 90px); overflow-y: auto;">
+    <div class="text-[11px] uppercase tracking-widest text-[var(--text-2)] mb-3 px-3 font-mono">Contents</div>
+    <div id="desktopToc" class="flex flex-col gap-0.5"></div>
+  </nav>
+
+  <!-- ========== CONTENT ========== -->
+  <article class="space-y-16 sm:space-y-20 pb-20 min-w-0">
+
+    <!-- ===== 1. SYSTEM OVERVIEW ===== -->
+    <section id="s1" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-cyan-400 text-sm">01</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">System Overview</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">ภาพรวมของระบบ</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 stagger reveal">
+        <!-- Frontend -->
+        <div class="glass rounded-2xl p-5">
+          <div class="w-11 h-11 rounded-xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16v4"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1.5 text-cyan-300">Frontend</h3>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">
+            ส่วนหน้าบ้านที่ผู้ใช้เห็นและใช้งาน เช่น หน้าเว็บ ปุ่ม ฟอร์ม ตาราง เมนู และการแจ้งเตือน
+          </p>
+        </div>
+        <!-- Backend -->
+        <div class="glass rounded-2xl p-5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/30 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.32 5.92a3 3 0 015.46 1.78A3 3 0 0118 13a3 3 0 01-3 3H9a3 3 0 01-2.78-4.13A3 3 0 016 6"/><path stroke-linecap="round" d="M12 12v7m-3-3l3 3 3-3"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1.5 text-emerald-300">Backend (PHP)</h3>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">
+            ส่วนประมวลผลหลังบ้าน ใช้ PHP จัดการข้อมูล ตรวจสอบเงื่อนไข และเชื่อมต่อฐานข้อมูล
+          </p>
+        </div>
+        <!-- Database -->
+        <div class="glass rounded-2xl p-5 sm:col-span-2 lg:col-span-1">
+          <div class="w-11 h-11 rounded-xl bg-orange-400/10 border border-orange-400/30 flex items-center justify-center mb-3">
+            <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path stroke-linecap="round" d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+          </div>
+          <h3 class="font-semibold mb-1.5 text-orange-300">Database (MySQL)</h3>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">
+            เก็บข้อมูล เช่น ผู้ใช้ สินค้า รายการสั่งซื้อ หรือข้อมูลระบบต่าง ๆ
+          </p>
+        </div>
+      </div>
+
+      <!-- Request/Response flow -->
+      <div class="glass-strong rounded-2xl p-5 sm:p-7 mt-5 reveal">
+        <h3 class="text-sm font-semibold mb-5 flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          การทำงานของระบบ — Request / Response Flow
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="glass rounded-xl p-3 sm:p-4">
+            <svg class="w-7 h-7 mx-auto mb-2 text-[var(--text-1)]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 21c0-4.42 3.58-8 8-8s8 3.58 8 8"/></svg>
+            <div class="text-xs font-semibold">User</div>
+            <div class="text-[10px] text-[var(--text-2)] font-mono">(Browser)</div>
+          </div>
+          <div class="glass rounded-xl p-3 sm:p-4">
+            <svg class="w-7 h-7 mx-auto mb-2 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/></svg>
+            <div class="text-xs font-semibold text-cyan-300">Frontend</div>
+            <div class="text-[10px] text-[var(--text-2)] font-mono">HTML · CSS · JS<br/>jQuery · AJAX</div>
+          </div>
+          <div class="glass rounded-xl p-3 sm:p-4">
+            <svg class="w-7 h-7 mx-auto mb-2 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path stroke-linecap="round" d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <div class="text-xs font-semibold text-emerald-300">Backend</div>
+            <div class="text-[10px] text-[var(--text-2)] font-mono">PHP</div>
+          </div>
+          <div class="glass rounded-xl p-3 sm:p-4">
+            <svg class="w-7 h-7 mx-auto mb-2 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path stroke-linecap="round" d="M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/></svg>
+            <div class="text-xs font-semibold text-orange-300">Database</div>
+            <div class="text-[10px] text-[var(--text-2)] font-mono">MySQL</div>
+          </div>
+        </div>
+        <div class="mt-4 flex items-center justify-center gap-2 text-[11px] font-mono text-[var(--text-2)]">
+          <span>Request</span>
+          <span class="text-cyan-400">→</span>
+          <span class="px-2 py-0.5 rounded bg-cyan-400/10 text-cyan-300 border border-cyan-400/20">JSON</span>
+          <span class="text-cyan-400">←</span>
+          <span>Response</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. FOLDER STRUCTURE ===== -->
+    <section id="s2" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-purple-400 text-sm">02</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Folder Structure</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">โครงสร้างโฟลเดอร์หลัก</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-[280px_1fr] gap-4 reveal">
+        <!-- Tree -->
+        <div class="glass rounded-2xl p-4 lg:sticky lg:top-20 lg:self-start">
+          <div class="flex items-center gap-2 mb-3 text-[11px] font-mono text-[var(--text-2)]">
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="ml-2">project/</span>
+          </div>
+          <div class="tree" id="folderTree">
+            <div class="tree-line root" data-folder="root"><span>📦</span><span>/(root)</span></div>
+            <div class="ml-4">
+              <div class="tree-line folder" data-folder="public"><span>📁</span><span>public/</span></div>
+              <div class="ml-5 file"><span class="opacity-60">└─</span> <span>index.php</span></div>
+              <div class="tree-line folder" data-folder="assets"><span>📁</span><span>assets/</span></div>
+              <div class="ml-5 file flex flex-col gap-0.5">
+                <span><span class="opacity-60">├─</span> css/</span>
+                <span><span class="opacity-60">├─</span> js/</span>
+                <span><span class="opacity-60">└─</span> images/</span>
+              </div>
+              <div class="tree-line folder" data-folder="config"><span>📁</span><span>config/</span></div>
+              <div class="tree-line folder" data-folder="includes"><span>📁</span><span>includes/</span></div>
+              <div class="tree-line folder" data-folder="controllers"><span>📁</span><span>controllers/</span></div>
+              <div class="tree-line folder" data-folder="models"><span>📁</span><span>models/</span></div>
+              <div class="tree-line folder" data-folder="views"><span>📁</span><span>views/</span></div>
+              <div class="tree-line folder" data-folder="ajax"><span>📁</span><span>ajax/</span></div>
+              <div class="tree-line folder" data-folder="api"><span>📁</span><span>api/</span></div>
+              <div class="tree-line folder" data-folder="uploads"><span>📁</span><span>uploads/</span></div>
+              <div class="tree-line folder" data-folder="vendor"><span>📁</span><span>vendor/</span></div>
+              <div class="tree-line folder" data-folder="logs"><span>📁</span><span>logs/</span></div>
+              <div class="tree-line file" data-folder="htaccess"><span>📄</span><span>.htaccess</span></div>
+              <div class="tree-line file" data-folder="composer"><span>📄</span><span>composer.json</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="glass rounded-2xl p-5 sm:p-6">
+          <div id="folderDesc" class="space-y-3">
+            <div class="flex items-center gap-2 text-cyan-400 font-mono text-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>คลิกที่โฟลเดอร์เพื่อดูรายละเอียด</span>
+            </div>
+            <h3 class="text-lg font-semibold" id="folderTitle">/(root)</h3>
+            <p class="text-sm text-[var(--text-1)] leading-relaxed" id="folderText">
+              โครงสร้างโฟลเดอร์หลักของโปรเจกต์ที่ออกแบบมาเพื่อให้แยกหน้าที่ของแต่ละส่วนชัดเจน
+              ตามแนวทาง MVC พร้อมการป้องกันความปลอดภัยตั้งแต่ระดับ directory
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. FRONTEND ===== -->
+    <section id="s3" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-pink-400 text-sm">03</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Frontend Stack</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Frontend ใช้อะไรบ้าง?</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 stagger reveal">
+        <div class="glass rounded-2xl p-5 hover:border-orange-400/40 transition-colors">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-orange-500 text-white font-bold flex items-center justify-center text-sm shadow-lg shadow-orange-500/20">5</div>
+            <h3 class="font-semibold text-orange-300">HTML</h3>
+          </div>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">ใช้สร้างโครงสร้างหน้าเว็บ — heading, layout, section ที่เป็น semantic ชัดเจน</p>
+        </div>
+
+        <div class="glass rounded-2xl p-5 hover:border-blue-400/40 transition-colors">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-blue-500 text-white font-bold flex items-center justify-center text-sm shadow-lg shadow-blue-500/20">3</div>
+            <h3 class="font-semibold text-blue-300">CSS</h3>
+          </div>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">ใช้ตกแต่งหน้าเว็บไซต์ให้สวยงาม ปรับ layout, color, animation ได้อย่างละเอียด</p>
+        </div>
+
+        <div class="glass rounded-2xl p-5 hover:border-purple-400/40 transition-colors">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-purple-600 text-white font-bold flex items-center justify-center text-xs shadow-lg shadow-purple-500/20">B5</div>
+            <h3 class="font-semibold text-purple-300">Bootstrap 5</h3>
+          </div>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">ทำ UI ได้รวดเร็ว รองรับ responsive ใช้งานได้ทั้งมือถือ แท็บเล็ต และคอมพิวเตอร์</p>
+        </div>
+
+        <div class="glass rounded-2xl p-5 hover:border-yellow-400/40 transition-colors">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-400 to-orange-500 text-[#1a1a1a] font-bold flex items-center justify-center text-xs shadow-lg shadow-yellow-500/20">JS</div>
+            <h3 class="font-semibold text-yellow-300">jQuery + AJAX</h3>
+          </div>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">จัดการ DOM, event, click และส่ง/รับข้อมูลแบบไม่ต้อง reload หน้า</p>
+        </div>
+
+        <div class="glass rounded-2xl p-5 hover:border-pink-400/40 transition-colors sm:col-span-2 lg:col-span-1">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-pink-500 to-rose-500 text-white font-bold flex items-center justify-center text-sm shadow-lg shadow-pink-500/20">!</div>
+            <h3 class="font-semibold text-pink-300">SweetAlert2</h3>
+          </div>
+          <p class="text-sm text-[var(--text-1)] leading-relaxed">แสดง popup แจ้งเตือนที่สวยงาม เช่น บันทึกสำเร็จ ลบข้อมูล ยืนยันรายการ</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. BACKEND PHP ===== -->
+    <section id="s4" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-emerald-400 text-sm">04</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Backend Logic</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Backend ใช้ PHP ทำอะไร?</h2>
+      </div>
+
+      <div class="glass-strong rounded-2xl p-5 sm:p-7 reveal">
+        <ul class="space-y-3 stagger">
+          <li class="flex items-start gap-3">
+            <span class="bullet-good">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-medium text-sm">รับข้อมูลจาก AJAX</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">ผ่าน <span class="code-chip">$_POST</span> / <span class="code-chip">file_get_contents("php://input")</span></div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bullet-good">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-medium text-sm">ตรวจสอบข้อมูลก่อนบันทึก</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">Validate ทั้ง type, length, format, business rule</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bullet-good">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-medium text-sm">ติดต่อฐานข้อมูล MySQL</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">ใช้ <span class="code-chip">PDO</span> + <span class="code-chip">prepared statement</span> เสมอ</div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bullet-good">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-medium text-sm">ส่งผลลัพธ์กลับให้ frontend</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">Return เป็น JSON พร้อม <span class="code-chip">Content-Type: application/json</span></div>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="bullet-good">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </span>
+            <div>
+              <div class="font-medium text-sm">จัดการ session และ authentication</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">ตรวจ session ทุก endpoint หลังบ้าน + RBAC</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 5. MYSQL ===== -->
+    <section id="s5" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-orange-400 text-sm">05</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Database Layer</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">MySQL ใช้เก็บข้อมูลระบบ</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3 mb-4 stagger reveal">
+        <div class="glass rounded-xl p-4 text-center">
+          <svg class="w-8 h-8 mx-auto mb-2 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M4 21c0-4.42 3.58-8 8-8s8 3.58 8 8"/></svg>
+          <div class="text-sm font-medium">ข้อมูลผู้ใช้</div>
+        </div>
+        <div class="glass rounded-xl p-4 text-center">
+          <svg class="w-8 h-8 mx-auto mb-2 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l-1 12H6L5 9z"/></svg>
+          <div class="text-sm font-medium">ข้อมูลสินค้า</div>
+        </div>
+        <div class="glass rounded-xl p-4 text-center">
+          <svg class="w-8 h-8 mx-auto mb-2 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <div class="text-sm font-medium">รายการสั่งซื้อ</div>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-5 reveal">
+        <p class="text-sm text-[var(--text-1)] leading-relaxed">
+          <span class="text-cyan-300 font-semibold">การแยก Model สำหรับจัดการฐานข้อมูล</span>
+          ช่วยให้โค้ดมีระเบียบและไม่ต้องเขียน SQL กระจัดกระจายหลายจุด
+          ทำให้แก้ไข บำรุงรักษา และทำ unit test ได้ง่าย
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== 6. DEPLOYMENT ===== -->
+    <section id="s6" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-blue-400 text-sm">06</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Deployment</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">Deployment ขึ้น Host ด้วย FileZilla</h2>
+      </div>
+
+      <ol class="space-y-3 stagger reveal">
+        <li class="glass rounded-2xl p-4 flex items-start gap-4">
+          <span class="step-circle">1</span>
+          <div>
+            <div class="font-semibold text-sm mb-1">เตรียมไฟล์โปรเจกต์จากเครื่อง Local</div>
+            <div class="text-xs text-[var(--text-2)] leading-relaxed">รวบรวมไฟล์ทั้งหมด ลบไฟล์ test/dev ออก ตรวจสอบ <span class="code-chip">.gitignore</span> และ <span class="code-chip">.env</span></div>
+          </div>
+        </li>
+        <li class="glass rounded-2xl p-4 flex items-start gap-4">
+          <span class="step-circle">2</span>
+          <div>
+            <div class="font-semibold text-sm mb-1">ใช้ FileZilla อัปโหลดไฟล์ไปยัง Web Hosting</div>
+            <div class="text-xs text-[var(--text-2)] leading-relaxed">เชื่อมต่อด้วย SFTP / FTPS เสมอ — ห้ามใช้ FTP plain</div>
+          </div>
+        </li>
+        <li class="glass rounded-2xl p-4 flex items-start gap-4">
+          <span class="step-circle">3</span>
+          <div>
+            <div class="font-semibold text-sm mb-1">ตั้งค่าฐานข้อมูล MySQL บนโฮสต์</div>
+            <div class="text-xs text-[var(--text-2)] leading-relaxed">สร้าง user ใหม่จำกัดสิทธิ์ + import schema + ทำ initial seed</div>
+          </div>
+        </li>
+        <li class="glass rounded-2xl p-4 flex items-start gap-4">
+          <span class="step-circle">4</span>
+          <div>
+            <div class="font-semibold text-sm mb-1">แก้ไขไฟล์ config ให้เชื่อมต่อฐานข้อมูลออนไลน์</div>
+            <div class="text-xs text-[var(--text-2)] leading-relaxed">เปลี่ยน <span class="code-chip">DB_HOST</span> / <span class="code-chip">DB_USER</span> / <span class="code-chip">DB_PASS</span> ให้ตรงกับ production</div>
+          </div>
+        </li>
+        <li class="glass rounded-2xl p-4 flex items-start gap-4">
+          <span class="step-circle">5</span>
+          <div>
+            <div class="font-semibold text-sm mb-1">ทดสอบระบบหลังอัปโหลด</div>
+            <div class="text-xs text-[var(--text-2)] leading-relaxed">ทำ smoke test ทุก feature, ตรวจ error log, ทำ security test ตาม checklist</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== 7. PROJECT TYPES ===== -->
+    <section id="s7" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-yellow-400 text-sm">07</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Use Cases</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">เหมาะกับโปรเจกต์แบบไหน?</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 stagger reveal">
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-cyan-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21V8a2 2 0 012-2h2V4a2 2 0 012-2h6a2 2 0 012 2v2h2a2 2 0 012 2v13M9 6h6M9 11h6M9 16h6"/></svg>
+          <div class="text-xs font-medium">ระบบหลังบ้าน</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-emerald-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.7 2.7A1 1 0 005 17h12M9 21a1 1 0 11-2 0 1 1 0 012 0zm8 0a1 1 0 11-2 0 1 1 0 012 0z"/></svg>
+          <div class="text-xs font-medium">ร้านค้าออนไลน์</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-orange-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-orange-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          <div class="text-xs font-medium">จัดการสินค้า</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-purple-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-purple-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6 5.87v-4M13 7a4 4 0 11-8 0 4 4 0 018 0zm6 3a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <div class="text-xs font-medium">ระบบสมาชิก</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-pink-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-pink-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.41-9.42a2 2 0 112.83 2.83L11.83 15H9v-2.83l8.59-8.59z"/></svg>
+          <div class="text-xs font-medium">ระบบ CRUD</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-blue-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 17l4-4 4 4 6-6"/></svg>
+          <div class="text-xs font-medium">ระบบรายงาน</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-yellow-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-yellow-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div class="text-xs font-medium">ระบบจองคิว</div>
+        </div>
+        <div class="glass rounded-xl p-3 sm:p-4 text-center hover:border-red-400/40 transition">
+          <svg class="w-7 h-7 mx-auto mb-2 text-red-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.9A5 5 0 0115.9 6.1 4 4 0 1118 16h-1m-6-4v9m-3-3l3 3 3-3"/></svg>
+          <div class="text-xs font-medium">อัปโหลดไฟล์</div>
+        </div>
+      </div>
+
+      <div class="glass-strong rounded-2xl p-5 mt-4 reveal">
+        <p class="text-sm text-[var(--text-1)] leading-relaxed flex items-start gap-3">
+          <svg class="w-5 h-5 text-yellow-400 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+          เหมาะสำหรับโปรเจกต์ที่ต้องการให้หน้าเว็บตอบสนองรวดเร็ว และไม่ต้องโหลดหน้าใหม่บ่อย ๆ
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== 8. SUMMARY ===== -->
+    <section id="s8" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-cyan-400 text-sm">08</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Stack Summary</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8">สรุป Tech Stack</h2>
+      </div>
+
+      <div class="glass-strong rounded-2xl overflow-hidden reveal">
+        <div class="divide-y" style="border-color: var(--border)">
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition">
+            <div class="w-12 h-12 rounded-lg bg-blue-600/20 border border-blue-500/40 flex items-center justify-center font-bold text-blue-300 text-sm flex-shrink-0">PHP</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">PHP</div>
+              <div class="text-xs text-[var(--text-2)]">ใช้จัดการหลังบ้าน — business logic, validation, session, security</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition" style="border-color: var(--border)">
+            <div class="w-12 h-12 rounded-lg bg-orange-500/20 border border-orange-500/40 flex items-center justify-center font-bold text-orange-300 text-xs flex-shrink-0">SQL</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">MySQL</div>
+              <div class="text-xs text-[var(--text-2)]">ใช้จัดเก็บข้อมูล — relational database พร้อม PDO + prepared statement</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition" style="border-color: var(--border)">
+            <div class="w-12 h-12 rounded-lg bg-purple-600/20 border border-purple-500/40 flex items-center justify-center font-bold text-purple-300 text-xs flex-shrink-0">UI</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">HTML + CSS + Bootstrap 5</div>
+              <div class="text-xs text-[var(--text-2)]">ใช้สร้างหน้าบ้าน — responsive ทุกอุปกรณ์</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition" style="border-color: var(--border)">
+            <div class="w-12 h-12 rounded-lg bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center font-bold text-yellow-300 text-xs flex-shrink-0">JS</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">jQuery + AJAX</div>
+              <div class="text-xs text-[var(--text-2)]">ช่วยให้เว็บทำงานได้รวดเร็ว — async request, DOM manipulation</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition" style="border-color: var(--border)">
+            <div class="w-12 h-12 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center font-bold text-pink-300 text-xs flex-shrink-0">!</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">SweetAlert2</div>
+              <div class="text-xs text-[var(--text-2)]">ช่วยให้ popup แจ้งเตือนสวยงาม — confirm, success, error</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 p-4 hover:bg-cyan-400/5 transition" style="border-color: var(--border)">
+            <div class="w-12 h-12 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-bold text-emerald-300 text-xs flex-shrink-0">FZ</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-sm">FileZilla</div>
+              <div class="text-xs text-[var(--text-2)]">ใช้ deploy โปรเจกต์ขึ้นโฮสต์ผ่าน SFTP / FTPS</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- หลักการสำคัญ -->
+      <div class="mt-5 reveal">
+        <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          หลักการสำคัญในการพัฒนา
+        </h3>
+        <div class="glass rounded-2xl p-4 sm:p-5">
+          <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">ใช้ <span class="code-chip">PDO</span> แทน <span class="code-chip">mysqli</span></span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">ใช้ prepared statement กัน SQL Injection</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">AJAX ทุกไฟล์ควรส่ง JSON กลับ</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">แยก config ออกจาก logic</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">ตรวจ session ทุกหน้าหลังบ้าน</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">Validate ทั้ง frontend และ backend</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">Uploads ตรวจชนิดไฟล์และเปลี่ยนชื่อใหม่</span></li>
+            <li class="flex items-start gap-2.5"><span class="bullet-good"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span><span class="text-[var(--text-1)]">Logs ต้องไม่เปิด public access</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 10. SECURITY ===== -->
+    <section id="s10" class="scroll-mt-16">
+      <div class="reveal">
+        <div class="flex items-baseline gap-3 mb-2">
+          <span class="section-num text-red-400 text-sm">10</span>
+          <span class="text-[11px] uppercase tracking-widest text-[var(--text-2)] font-mono">Security · OWASP Top 10:2025</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-3">Security ระดับมืออาชีพ</h2>
+        <p class="text-sm text-[var(--text-1)] mb-6 sm:mb-8 leading-relaxed">
+          อ้างอิง <span class="code-chip">OWASP Top 10:2025</span> และ <span class="code-chip">OWASP ASVS 5.0</span> เป็น baseline ความปลอดภัย
+        </p>
+      </div>
+
+      <!-- Security tabs -->
+      <div class="reveal mb-5">
+        <div class="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0" id="secTabs">
+          <button class="pill active" data-sec="all">ทั้งหมด</button>
+          <button class="pill" data-sec="auth">Auth/Session</button>
+          <button class="pill" data-sec="access">Access</button>
+          <button class="pill" data-sec="api">AJAX/API</button>
+          <button class="pill" data-sec="db">Database</button>
+          <button class="pill" data-sec="upload">Upload</button>
+          <button class="pill" data-sec="xss">XSS/CSRF</button>
+          <button class="pill" data-sec="server">Server</button>
+          <button class="pill" data-sec="logs">Logs</button>
+          <button class="pill" data-sec="deploy">Deploy</button>
+          <button class="pill" data-sec="test">Test</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 sm:gap-4 stagger reveal" id="secGrid">
+
+        <!-- 1 Authentication -->
+        <div class="glass rounded-2xl p-5" data-sec-card="auth">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">1</span>
+            <h3 class="font-semibold text-sm sm:text-base">Authentication / Session</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ <span class="code-chip">password_hash()</span> / <span class="code-chip">password_verify()</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>เปิด HttpOnly, Secure, SameSite=Strict</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Regenerate session หลัง login</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ตั้ง timeout session</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>จำกัด login ผิดพลาด + rate limit</li>
+          </ul>
+        </div>
+
+        <!-- 2 Access Control -->
+        <div class="glass rounded-2xl p-5" data-sec-card="access">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">2</span>
+            <h3 class="font-semibold text-sm sm:text-base">Access Control</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ตรวจสิทธิ์ทุก endpoint</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ห้ามเชื่อ role จาก frontend</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>แยก admin, user, guest</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Deny by default</li>
+          </ul>
+        </div>
+
+        <!-- 3 AJAX/API -->
+        <div class="glass rounded-2xl p-5" data-sec-card="api">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">3</span>
+            <h3 class="font-semibold text-sm sm:text-base">AJAX / API Security</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ทุก AJAX ต้องมี <span class="code-chip">CSRF token</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>รับ-ส่ง JSON เท่านั้น</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Validate input ฝั่ง backend เสมอ</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ตรวจ <span class="code-chip">Content-Type</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ไม่ส่ง error จริงกลับ frontend</li>
+          </ul>
+        </div>
+
+        <!-- 4 Database -->
+        <div class="glass rounded-2xl p-5" data-sec-card="db">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">4</span>
+            <h3 class="font-semibold text-sm sm:text-base">Database Security</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ <span class="code-chip">PDO</span> + prepared statement</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>User database จำกัดสิทธิ์ต่ำสุด</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ปิด root remote login</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Backup + encrypt backup</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ไม่เก็บ password แบบ plain text</li>
+          </ul>
+        </div>
+
+        <!-- 5 Upload -->
+        <div class="glass rounded-2xl p-5" data-sec-card="upload">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">5</span>
+            <h3 class="font-semibold text-sm sm:text-base">Upload Security</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ตรวจ MIME + extension + file size</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>เปลี่ยนชื่อไฟล์ใหม่ทุกครั้ง</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>เก็บไฟล์นอก public</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ห้าม upload <span class="code-chip">.php</span> <span class="code-chip">.phtml</span> <span class="code-chip">.htaccess</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Scan malware ถ้าเป็นระบบจริง</li>
+          </ul>
+        </div>
+
+        <!-- 6 XSS/CSRF/SQLi -->
+        <div class="glass rounded-2xl p-5" data-sec-card="xss">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">6</span>
+            <h3 class="font-semibold text-sm sm:text-base">ป้องกัน XSS / CSRF / SQL Injection</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Escape output ด้วย <span class="code-chip">htmlspecialchars()</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ CSRF token ทุกคำสั่ง insert/update/delete</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ prepared statement ทุก SQL</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ <span class="code-chip">Content-Security-Policy</span></li>
+          </ul>
+        </div>
+
+        <!-- 7 Server -->
+        <div class="glass rounded-2xl p-5" data-sec-card="server">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">7</span>
+            <h3 class="font-semibold text-sm sm:text-base">Server / Hosting Hardening</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>บังคับ HTTPS</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>เปิด security headers:
+              <div class="ml-2 mt-1 flex flex-wrap gap-1">
+                <span class="code-chip">CSP</span>
+                <span class="code-chip">X-Content-Type-Options</span>
+                <span class="code-chip">HSTS</span>
+                <span class="code-chip">X-Frame-Options</span>
+                <span class="code-chip">Referrer-Policy</span>
+              </div>
+            </li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ปิด directory listing</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ปิดแสดง error บน production</li>
+          </ul>
+        </div>
+
+        <!-- 8 Logs -->
+        <div class="glass rounded-2xl p-5" data-sec-card="logs">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">8</span>
+            <h3 class="font-semibold text-sm sm:text-base">Logs / Monitoring</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Log login fail</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Log upload fail</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Log admin action</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Log error สำคัญ</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ห้าม public access <span class="code-chip">/logs</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>แจ้งเตือนเมื่อมีพฤติกรรมผิดปกติ</li>
+          </ul>
+        </div>
+
+        <!-- 9 Deployment -->
+        <div class="glass rounded-2xl p-5" data-sec-card="deploy">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">9</span>
+            <h3 class="font-semibold text-sm sm:text-base">Deployment Security</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span><span class="code-chip">.env</span> ห้ามอยู่ใน public</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>Config ห้าม commit password</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>ใช้ <span class="code-chip">.gitignore</span></li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Permission ไฟล์/โฟลเดอร์ให้ต่ำสุด</li>
+            <li class="flex items-start gap-2"><span class="bullet-good mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></span>Update PHP / library สม่ำเสมอ</li>
+          </ul>
+        </div>
+
+        <!-- 10 Security Test -->
+        <div class="glass rounded-2xl p-5 sm:col-span-2" data-sec-card="test">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="num-ring">10</span>
+            <h3 class="font-semibold text-sm sm:text-base">Security Test ก่อนขึ้นจริง</h3>
+          </div>
+          <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[var(--text-1)]">
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ทดสอบ SQL Injection</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ทดสอบ upload shell</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ทดสอบ XSS</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ทดสอบ bypass role</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>ทดสอบ CSRF</li>
+            <li class="flex items-start gap-2"><span class="bullet-bad mt-0.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></svg></span>สแกน dependency vulnerability</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== CLOSING QUOTE ===== -->
+    <section class="reveal">
+      <div class="glass-strong rounded-2xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-30 pointer-events-none" style="background: radial-gradient(circle at 50% 0%, rgba(34,211,238,.25), transparent 60%);"></div>
+        <svg class="w-10 h-10 mx-auto mb-3 text-cyan-400 relative" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        <p class="text-base sm:text-xl font-semibold leading-relaxed mb-3 relative">
+          ระบบมืออาชีพไม่ใช่แค่ทำงานได้<br/>
+          แต่ต้อง<span class="grad-text">ปลอดภัย ตรวจสอบได้ ป้องกันได้ และกู้คืนได้</span>เมื่อเกิดปัญหา
+        </p>
+        <div class="flex flex-wrap justify-center gap-2 text-xs sm:text-sm text-[var(--text-1)] font-mono relative">
+          <span class="tech-badge">Secure by Design</span>
+          <span class="tech-badge">Validate Everything</span>
+          <span class="tech-badge">Least Privilege</span>
+          <span class="tech-badge">Monitor Always</span>
+        </div>
+      </div>
+    </section>
+
+  </article>
+</div>
+
+<!-- ========== FOOTER ========== -->
+<footer class="border-t mt-10" style="border-color: var(--border)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 text-center">
+    <div class="flex items-center justify-center gap-2 mb-3">
+      <div class="w-7 h-7 rounded-md bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-500 flex items-center justify-center font-bold text-[#061018] text-xs">P</div>
+      <span class="font-semibold text-sm">AI Pairoj</span>
+      <span class="text-[var(--text-2)]">·</span>
+      <span class="text-sm text-[var(--text-1)]">BUGpairoj Group</span>
+    </div>
+    <p class="text-xs text-[var(--text-2)] mb-1">
+      PHP + AJAX + jQuery Reference · OWASP Top 10:2025 Compliant
+    </p>
+    <p class="text-[11px] text-[var(--text-2)] font-mono" id="footerDate"></p>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  // ===== TOC data =====
+  const sections = [
+    { id: 's1',  num: '01', title: 'ภาพรวมของระบบ' },
+    { id: 's2',  num: '02', title: 'โครงสร้างโฟลเดอร์' },
+    { id: 's3',  num: '03', title: 'Frontend Stack' },
+    { id: 's4',  num: '04', title: 'Backend (PHP)' },
+    { id: 's5',  num: '05', title: 'MySQL' },
+    { id: 's6',  num: '06', title: 'Deployment' },
+    { id: 's7',  num: '07', title: 'Use Cases' },
+    { id: 's8',  num: '08', title: 'Tech Stack สรุป' },
+    { id: 's10', num: '10', title: 'Security · OWASP' },
+  ];
+
+  function buildToc(target) {
+    const html = sections.map(s =>
+      `<a href="#${s.id}" class="toc-link" data-toc="${s.id}">
+        <span class="font-mono text-[11px] opacity-60 mr-2">${s.num}</span>${s.title}
+      </a>`).join('');
+    target.innerHTML = html;
+  }
+  buildToc(document.getElementById('desktopToc'));
+  buildToc(document.getElementById('mobileNav'));
+
+  // ===== Theme toggle =====
+  const html = document.documentElement;
+  const themeBtn = document.getElementById('themeToggle');
+  const iconMoon = document.getElementById('iconMoon');
+  const iconSun = document.getElementById('iconSun');
+  function applyTheme(t) {
+    if (t === 'light') {
+      html.classList.add('light');
+      iconMoon.classList.add('hidden'); iconSun.classList.remove('hidden');
+    } else {
+      html.classList.remove('light');
+      iconSun.classList.add('hidden'); iconMoon.classList.remove('hidden');
+    }
+  }
+  const savedTheme = localStorage.getItem('theme-pref') || 'dark';
+  applyTheme(savedTheme);
+  themeBtn.addEventListener('click', () => {
+    const next = html.classList.contains('light') ? 'dark' : 'light';
+    localStorage.setItem('theme-pref', next);
+    applyTheme(next);
+  });
+
+  // ===== Mobile menu =====
+  const menu = document.getElementById('mobileMenu');
+  document.getElementById('menuOpen').addEventListener('click', () => menu.classList.add('open'));
+  document.getElementById('menuClose').addEventListener('click', () => menu.classList.remove('open'));
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.classList.remove('open')));
+
+  // ===== Reveal on scroll =====
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .stagger').forEach(el => io.observe(el));
+
+  // ===== TOC active state =====
+  const tocLinks = document.querySelectorAll('.toc-link');
+  const sectionEls = sections.map(s => document.getElementById(s.id)).filter(Boolean);
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        tocLinks.forEach(l => l.classList.toggle('active', l.dataset.toc === id));
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sectionEls.forEach(el => spy.observe(el));
+
+  // ===== Folder tree click =====
+  const folderInfo = {
+    root:        ['/(root)', 'โครงสร้างโฟลเดอร์หลักของโปรเจกต์ ออกแบบเพื่อแยกหน้าที่ของแต่ละส่วนชัดเจนตามแนวทาง MVC พร้อมการป้องกันความปลอดภัยตั้งแต่ระดับ directory'],
+    public:      ['public/', 'เก็บไฟล์หน้าบ้านและจุดเข้าใช้งานระบบ เช่น index.php — โฟลเดอร์เดียวที่ web server เข้าถึงได้ผ่าน URL'],
+    assets:      ['assets/', 'เก็บไฟล์ CSS, JavaScript, รูปภาพ และไฟล์ frontend อื่น ๆ — แยกตามชนิดในโฟลเดอร์ย่อย css/, js/, images/'],
+    config:      ['config/', 'เก็บค่าตั้งค่าทำระบบ เช่น database connection, environment, หรือค่าคงที่ต่าง ๆ — ห้าม commit ค่า secret ลง git'],
+    includes:    ['includes/', 'เก็บไฟล์ที่ใช้ร่วม ไฟล์เชื่อมต่อ หรือโค้ดที่ใช้ในหลายหน้า เช่น header, footer, helper functions'],
+    controllers: ['controllers/', 'จัดการ request และ response จากผู้ใช้ — รับข้อมูลจากฟอร์มแล้วส่งต่อไปยัง model พร้อม validate และตรวจ session'],
+    models:      ['models/', 'จัดการข้อมูลและติดต่อฐานข้อมูล MySQL เช่น insert, update, delete, select — รวม SQL ไว้ที่นี่ ไม่กระจายในไฟล์อื่น'],
+    views:       ['views/', 'เก็บส่วนแสดงผล HTML หรือหน้าเว็บที่ผู้ใช้เห็น — แยกออกจาก logic ตามหลัก separation of concerns'],
+    ajax:        ['ajax/', 'เก็บสคริปต์สำหรับใช้งานแบบไม่ต้อง reload หน้า เช่น ส่งฟอร์มแบบ async — ทุกไฟล์ต้องตรวจ CSRF และ session'],
+    api:         ['api/', 'Endpoint สำหรับรับ-ส่งข้อมูลระหว่าง frontend และ backend — return JSON เท่านั้น พร้อม Content-Type ที่ถูกต้อง'],
+    uploads:     ['uploads/', 'เก็บไฟล์ที่ผู้ใช้อัปโหลด — ตรวจ MIME, extension, size และเปลี่ยนชื่อใหม่ทุกครั้ง ห้ามเก็บไฟล์ executable'],
+    vendor:      ['vendor/', 'เก็บไลบรารี/ package ภายนอก เช่น dependency จาก Composer — ห้ามแก้ไขไฟล์ในนี้โดยตรง'],
+    logs:        ['logs/', 'เก็บ error log และบันทึกการทำงานของระบบ เพื่อช่วยตรวจสอบปัญหา — ต้องไม่เปิด public access เด็ดขาด'],
+    htaccess:    ['.htaccess', 'ไฟล์ตั้งค่า Apache สำหรับ rewrite URL, ปิด directory listing, และเปิด security headers'],
+    composer:    ['composer.json', 'ไฟล์รายการ dependency ของ PHP — รัน composer install เพื่อโหลด vendor library อัตโนมัติ'],
+  };
+
+  const treeLines = document.querySelectorAll('.tree-line');
+  const folderTitle = document.getElementById('folderTitle');
+  const folderText = document.getElementById('folderText');
+  treeLines.forEach(line => {
+    line.addEventListener('click', () => {
+      const key = line.dataset.folder;
+      if (!key || !folderInfo[key]) return;
+      treeLines.forEach(l => l.classList.remove('active'));
+      line.classList.add('active');
+      folderTitle.textContent = folderInfo[key][0];
+      folderText.textContent = folderInfo[key][1];
+    });
+  });
+
+  // ===== Security tabs filter =====
+  const secTabs = document.querySelectorAll('#secTabs .pill');
+  const secCards = document.querySelectorAll('[data-sec-card]');
+  secTabs.forEach(t => {
+    t.addEventListener('click', () => {
+      secTabs.forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const sec = t.dataset.sec;
+      secCards.forEach(c => {
+        c.style.display = (sec === 'all' || c.dataset.secCard === sec) ? '' : 'none';
+      });
+    });
+  });
+
+  // ===== Buddhist Era footer date =====
+  const now = new Date();
+  const beYear = now.getFullYear() + 543;
+  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  document.getElementById('footerDate').textContent =
+    `อัปเดตล่าสุด: ${now.getDate()} ${months[now.getMonth()]} ${beYear} · v1.0.0`;
+</script>
+</body>
+</html>
